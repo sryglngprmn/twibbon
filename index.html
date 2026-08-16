@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twibbon 17 Agustus - Komplek Gang Jambu</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background-color: #fce4e4; margin: 0; padding: 20px; }
+        .container { max-width: 450px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #d32f2f; margin-bottom: 5px; font-size: 24px; }
+        p { color: #555; margin-top: 0; font-size: 14px; }
+        canvas { max-width: 100%; height: auto; border: 2px dashed #ccc; margin-top: 15px; border-radius: 8px; background-color: #fafafa; }
+        .btn { background-color: #d32f2f; color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin-top: 15px; width: 100%; font-weight: bold; transition: background 0.3s; }
+        .btn:hover { background-color: #b71c1c; }
+        input[type="file"] { margin: 15px 0; width: 100%; padding: 10px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>DIRGAHAYU RI KE-81</h1>
+    <p><b>Komplek Gang Jambu (17 Agustus 2026)</b></p>
+    <p>Upload foto terbaikmu untuk ikut merayakan!</p>
+
+    <input type="file" id="upload" accept="image/*">
+    <br>
+    <canvas id="canvas"></canvas>
+    <br>
+    <button class="btn" id="downloadBtn" style="display:none;">Download Foto Sekarang</button>
+</div>
+
+<script>
+    const upload = document.getElementById('upload');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Load gambar twibbon.png
+    const twibbonImage = new Image();
+    twibbonImage.src = 'twibbon.png';
+
+    // Set ukuran awal canvas
+    canvas.width = 1080;
+    canvas.height = 1080;
+    ctx.font = "40px Arial";
+    ctx.fillStyle = "#ccc";
+    ctx.textAlign = "center";
+    ctx.fillText("Preview Foto", canvas.width/2, canvas.height/2);
+
+    upload.addEventListener('change', function(e) {
+        if (!e.target.files[0]) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const userImage = new Image();
+            userImage.onload = function() {
+                canvas.width = 1080;
+                canvas.height = 1080;
+
+                const size = Math.min(userImage.width, userImage.height);
+                const x = (userImage.width / 2) - (size / 2);
+                const y = (userImage.height / 2) - (size / 2);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Gambar foto warga
+                ctx.drawImage(userImage, x, y, size, size, 0, 0, canvas.width, canvas.height);
+
+                // Gambar frame twibbon di atasnya
+                ctx.drawImage(twibbonImage, 0, 0, canvas.width, canvas.height);
+
+                downloadBtn.style.display = 'block';
+            }
+            userImage.src = event.target.result;
+        }
+        reader.readAsDataURL(e.target.files[0]);
+    });
+
+    downloadBtn.addEventListener('click', function() {
+        const link = document.createElement('a');
+        link.download = 'Twibbon-Gang-Jambu-2026.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    });
+</script>
+
+</body>
+</html>
